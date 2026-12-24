@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111519">
+<meta name="robots" content="noindex">
+<title>Центральная — отправление электричек</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#111519;--ink:#f3f5f7;--light:#b1bac3;--accent:#ffcb54;--line:#36404a;--quiet:#8998a6}
+body{margin:0 auto;width:min(1140px,91%);background:var(--bg);color:var(--ink);font:1.125rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:38px}
+header,.station,nav,.switch,.actions,.title,.between{display:flex;align-items:center}
+header,nav,.title,.between{justify-content:space-between}
+header{height:clamp(78px,11vh,112px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.station{gap:14px;font-weight:650;font-size:clamp(1.7rem,3vw,2.4rem);letter-spacing:-.03em}
+.station svg{width:1.1em;height:1.1em;color:var(--accent)}
+#clock{font-size:clamp(1.6rem,2.8vw,2.25rem);font-weight:550;letter-spacing:-.02em}
+button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:transparent;padding:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #87c4ff;outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(1.6rem,3.8vw,2.4rem);line-height:1.2;letter-spacing:-.03em}
+h2{font-size:1.25rem}nav{margin-bottom:18px;gap:14px;flex-wrap:wrap}
+.switch{gap:26px}
+.switch button,.link{font-weight:520;font-size:1.05rem;color:var(--light);padding:10px 0}
+.switch button{border-bottom:3px solid transparent}
+.switch button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+.link{display:flex;align-items:center;gap:8px}.link svg{width:19px;height:20px}
+.link:hover,.switch button:hover{color:white}
+.board{border-block:1px solid #515c66;background:#0a0e12}
+.row{width:100%;display:grid;grid-template-columns:17% 32% 1fr 10%;align-items:center;text-align:left;padding:0 2.2%}
+.labels{font-size:.95rem;color:var(--light);min-height:44px;background:#1f272e}
+.train{min-height:clamp(75px,10.5vh,105px);font-size:clamp(1.35rem,2.6vw,2rem);font-weight:580;letter-spacing:-.02em}
+.train+.train{border-top:1px solid #2e3740}
+.train time,.track{font-size:1.08em;font-weight:630;letter-spacing:.01em;color:var(--accent)}
+.track,.row span:last-child{text-align:center}.stops{font-size:clamp(1.06rem,1.9vw,1.42rem);color:#d2dae1;font-weight:400;letter-spacing:0}
+.train:focus-visible{outline-offset:-3px}
+.train[aria-pressed=true]{box-shadow:inset 4px 0 var(--accent);background:#29271e}
+@media(hover:hover){.train:hover{background:#1b252e}.train[aria-pressed=true]:hover{background:#332f20}}
+.split{display:grid;grid-template-columns:1fr 1fr}
+.split>section+section{border-left:2px solid #46515b}
+.split h2{padding:14px 4%;font-size:clamp(1.35rem,2.5vw,1.85rem)}
+.split .row{grid-template-columns:26% 1fr 13%;padding:0 4%}
+.split .train{min-height:clamp(88px,12vh,114px)}
+.title{margin:30px 0 12px;gap:14px}.title h2{font-weight:550;font-size:1.1rem}
+.small,.note,.between{font-size:.97rem;color:var(--light)}
+.map{display:grid;grid-template-columns:repeat(7,1fr);margin:0 -1.5%;padding-top:8px}
+.stop{position:relative;text-align:center;isolation:isolate;color:var(--light);font-size:clamp(.875rem,1.5vw,1rem)}
+.stop:before,.stop:after{content:'';position:absolute;top:11px;width:50%;height:4px;left:0;z-index:-1;background:#586570}
+.stop:after{left:50%}.stop:first-child:before,.stop:last-child:after{display:none}
+.stop i{display:block;width:14px;height:14px;border:3px solid #84939f;background:var(--bg);border-radius:50%;margin:6px auto 12px}
+.stop.here,.stop.dest{color:var(--ink);font-weight:650}
+.stop.here i,.stop.dest i{height:20px;width:20px;margin:3px auto 9px;border:4px solid white}
+.stop.in:before,.stop.out:after,.stop.dest i{background:var(--accent)}
+.stop.in i,.stop.out i{border-color:var(--accent)}
+.stop.here i{border-color:#fff;background:var(--bg)}
+.stop.skip i{border:0;background:transparent}.stop.skip span{text-decoration:line-through;color:#96a3b0}
+.stop small{display:block;font-size:.84rem;margin-top:3px;color:var(--light);font-weight:400}.stop.dest,.stop.skip small{color:var(--accent)}
+.between{margin-bottom:15px}.between button{text-decoration:underline;text-underline-offset:4px;padding-block:6px}
+.instruction{font-size:1.08rem;color:var(--light);margin:9px 0 25px}
+.actions{gap:24px;flex-wrap:wrap;margin-top:32px}.primary{color:#181d21;background:var(--accent);padding:13px 22px;font-weight:650;border-radius:4px;font-size:1.08rem}
+.primary:hover{background:#ffda80}
+.res{border-top:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:29% 1fr;gap:18px}
+.res:first-of-type{margin-top:26px}.res p+p{margin-top:6px}.ok{color:#84dec3}.err{color:#ff9877}
+details{border-block:1px solid var(--line);padding:16px 0}
+summary{font-size:1rem}table{width:100%;text-align:left;border-collapse:collapse;font-size:1rem;margin:14px 0}
+td,th{padding:10px 0}th{font-weight:450;color:var(--light);border-bottom:1px solid var(--line)}td+td,th+th{text-align:right}
+@media(max-width:850px){
+ body{width:94%}.switch{gap:18px}.train{font-size:1.32rem}.split .row{grid-template-columns:27% 1fr 15%;padding:0 3%}
+ .map{margin:0 -1%}.stops{font-size:1rem}.stop{font-size:.875rem}
+}
+@media(max-width:720px){
+ header{height:70px;margin-bottom:12px}.station{gap:8px;font-size:1.4rem}#clock{font-size:1.32rem}
+ nav{margin-bottom:12px;gap:6px}.switch{gap:15px}.switch button,.link{font-size:.95rem}.link{gap:6px}
+ .link svg{width:16px}.row{grid-template-columns:24% 1fr 13%;padding:0 3%}
+ .labels{min-height:36px;font-size:.875rem}.caption{display:none}
+ .train{font-size:1.25rem;grid-template-rows:auto auto;align-content:center;min-height:76px;row-gap:2px}
+ .train time,.track{grid-row:1/3;align-self:center;font-size:1.25rem}.track{grid-column:3}
+ .stops{grid-column:2;font-size:.93rem;line-height:1.28}
+ .split h2{font-size:1.16rem;padding:10px 6%}.split .row{grid-template-columns:1fr 38px;padding:0 6%}
+ .split .train{min-height:99px;gap:5px}.split time,.split .track{grid-row:1}.split .track{grid-column:2}
+ .split .stops{grid-column:1/3;min-height:2.56em}
+ .title{margin:19px 0 12px;gap:8px;align-items:baseline}.title h2{font-size:1rem}.small{font-size:.875rem}
+ .map{display:flex;flex-direction:column;margin:0;padding:0 4px}
+ .stop{display:flex;align-items:center;height:32px;font-size:1rem;gap:12px}
+ .stop i,.stop.here i,.stop.dest i{margin:0 3px;width:14px;height:14px;border-width:3px}
+ .stop.here i,.stop.dest i{width:18px;height:18px;margin:0 1px;border-width:4px}
+ .stop:before,.stop:after{top:0;left:8px;width:4px;height:50%}.stop:after{top:50%}
+ .stop small{margin:0 0 0 auto;font-size:.875rem}
+ .actions{gap:14px;margin-top:22px}.primary{font-size:1rem;padding:13px 17px}
+ .res{display:block;padding:16px 0}.res h2{font-size:1.1rem}.res .note{font-size:.9rem;margin:3px 0 8px}
+ .instruction,.res p{font-size:1rem}.res:first-of-type{margin-top:17px}td,th{font-size:.875rem}
+}
+@media(max-width:390px){.switch button,.link{font-size:.875rem}.switch{gap:10px}.link svg{display:none}.stops{font-size:.875rem}.train time,.track{font-size:1.1rem}.station{font-size:1.26rem}.title .small{max-width:50%;text-align:right}}
+</style></head>
+<body>
+<header><div class="station"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="currentColor"><path fill-rule="evenodd" d="M5 8Q5 3 10 3H22Q27 3 27 8V21Q27 25 23 25H9Q5 25 5 21ZM8 9H24V16H8ZM12 5H20V7H12ZM9 20a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0M19.6 20a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0-3.4 0"/><path d="M10 24H13L8 30H4ZM22 24H19L24 30H28ZM9 27H23V29H9Z"/></svg><span>Центральная</span></div><time id="clock">08:00</time></header>
+<main aria-live="polite"></main>
+<script>
+const items=[
+ {station:'Лесной',direction:'Восточной',clock:'08:00',trains:[
+ ['08:02','Западная',1,'Со всеми остановками'],['08:04','Восточная',2,'Кроме Лесной'],['08:06','Западная',1,'Кроме Речной'],['08:09','Восточная',3,'Со всеми остановками']],correct:3},
+ {station:'Парковой',direction:'Западной',clock:'09:10',trains:[
+ ['09:12','Западная',3,'Кроме Парковой'],['09:14','Восточная',2,'Со всеми остановками'],['09:17','Западная',1,'Со всеми остановками'],['09:19','Восточная',2,'Кроме Садовой']],correct:2}
+];
+const types=['Общий список','Две колонки'];
+let historyLog=[],run=0,answers=[],index=0,task,mode,start,active=false;
+const el=document.querySelector('main');
+const stations=['Западная','Парковая','Речная','Центральная','Лесная','Садовая','Восточная'];
+const seconds=s=>s.toFixed(1).replace('.',',')+' с';
+function median(a){a.sort((x,y)=>x-y);return (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2}
+let layout=0, selected=-1;
+const clock=document.getElementById('clock');
+function route(end,skip=-1){
+ const lo=Math.min(3,end),hi=Math.max(3,end);
+ return '<div class="map" aria-label="Схема линии">'+stations.map((s,i)=>{
+ const c=[i===3?'here':'',i===end?'dest':'',i===skip?'skip':'',i>lo&&i<=hi?'in':'',i>=lo&&i<hi?'out':''].join(' ');
+ return '<div class="stop '+c+'"><i></i><span>'+s+'</span>'+(i===3?'<small>Вы здесь</small>':i===skip?'<small>Без остановки</small>':'')+'</div>';
+ }).join('')+'</div>';
+}
+function group(dir){
+ let h='<section>'+(dir?'<h2>'+dir+'</h2>':'')+'<div class="row labels"><span>Время</span>'+(dir?'':'<span>До станции</span>')+'<span class="caption">Остановки</span><span>Путь</span></div>';
+ task.trains.forEach(([time,to,track,stops],i)=>{
+ if(dir && to!==dir)return;
+ h+='<button class="row train" data-id="'+i+'" aria-label="'+time+', '+to+', '+stops+', путь '+track+'"><time>'+time+'</time>'+(dir?'':'<span>'+to+'</span>')+'<span class="stops">'+stops+'</span><span class="track">'+track+'</span></button>';
+ });return h+'</section>';
+}
+function board(m){
+ return '<div class="board '+(m?'split':'')+'">'+(m?group('Западная')+group('Восточная'):group(''))+'</div>';
+}
+function diagram(){
+ const t=task.trains[selected];
+ const end=t?stations.indexOf(t[1]):3,skip=t?({'Кроме Лесной':4,'Кроме Речной':2}[t[3]]??-1):-1;
+ el.querySelectorAll('.train').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.id===selected));
+ document.getElementById('route').innerHTML='<div class="title"><h2>'+(t?t[0]+' до '+(end?'Восточной':'Западной'):'Схема линии')+'</h2><span class="small">'+(t?t[3]:'Выберите поезд')+'</span></div>'+route(end,skip);
+}
+function home(){
+ active=false;task=items[0];clock.hidden=false;clock.textContent=task.clock;
+ el.innerHTML='<nav aria-label="Вид табло"><div class="switch"><button id="all">Все поезда</button><button id="by">По направлениям</button></div><button id="test" class="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="14" r="8.5"/><path d="M12 14L16 10M9 2h6m-3 0v3M18 7l2-2"/></svg>Пройти тест</button></nav><div id="trains"></div><div id="route"></div>';
+ function draw(m){
+  layout=m;el.querySelectorAll('.switch button').forEach((b,i)=>b.setAttribute('aria-pressed',m===i));
+  document.getElementById('trains').innerHTML=board(m);
+  el.querySelectorAll('.train').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.id);selected=n===selected?-1:n;diagram()});diagram();
+ }
+ document.getElementById('all').onclick=()=>draw(0);
+ document.getElementById('by').onclick=()=>draw(1);
+ document.getElementById('test').onclick=begin;
+ draw(layout);window.scrollTo(0,0);
+}
+function begin(){index=0;answers=[];ready()}
+function topLine(){return '<div class="between"><span>Поездка '+(index+1)+' из 2</span><button id="back">К табло</button></div><h1>До '+task.station+'</h1><p class="instruction">Выберите ближайший поезд с остановкой на '+task.station+'. Направление — '+(index?'Западная':'Восточная')+'.</p>'}
+function ready(){
+ active=false;task=items[index];mode=(run+index)%2;
+ clock.hidden=false;clock.textContent=task.clock;
+ el.innerHTML=topLine()+route(index?1:4)+'<div class="actions"><button id="go" class="primary">Показать табло</button></div>';
+ document.getElementById('back').onclick=home;
+ document.getElementById('go').onclick=show;
+ window.scrollTo(0,0);
+}
+function show(){
+ el.innerHTML=topLine()+board(mode);
+ document.getElementById('back').onclick=home;
+ el.querySelectorAll('.train').forEach(b=>b.onclick=()=>choose(Number(b.dataset.id)));
+ window.scrollTo(0,0);active=true;start=performance.now();
+}
+function choose(n){
+ if(!active)return;
+ const elapsed=(performance.now()-start)/1000;active=false;
+ answers.push({mode,task,n,elapsed,ok:n===task.correct});
+ if(++index<2)ready();else {historyLog.push(...answers);run++;results();}
+}
+function results(){
+ clock.hidden=true;
+ 
+ const count=answers.filter(a=>a.ok).length;
+ let body='<h1>'+['Оба поезда выбраны неверно','Один верный ответ из двух','Оба поезда выбраны верно'][count]+'</h1>';
+ for(let a of answers){
+ const t=a.task,chosen=t.trains[a.n],right=t.trains[t.correct];
+ const reason=a.ok?'Поезд идёт в сторону '+t.direction+' и останавливается на '+t.station+'.':chosen[1]!==right[1]?'Поезд в '+chosen[0]+' идёт в другую сторону.':'Поезд в '+chosen[0]+' проезжает '+(t===items[0]?'Лесную':'Парковую')+' без остановки.';
+ const text=a.ok?reason:reason+' Подходит поезд в '+right[0]+' с пути № '+right[2]+'.';
+ body+='<section class="res"><div><h2>До '+t.station+'</h2><p class="note">'+types[a.mode]+', '+seconds(a.elapsed)+'</p></div><div><p class="answer"><strong class="'+(a.ok?'ok':'err')+'">'+(a.ok?'Верно':'Ошибка')+'</strong> · '+chosen[0]+', путь № '+chosen[2]+'</p><p>'+text+'</p></div></section>';
+ }
+ body+='<details><summary>Сравнение за эту сессию</summary><table><thead><tr><th>Табло</th><th>Верно</th><th>Медиана времени</th></tr></thead><tbody>';
+ types.forEach((v,m)=>{
+ const all=historyLog.filter(a=>a.mode===m),wins=all.filter(a=>a.ok).length;
+ body+='<tr><td>'+v+'</td><td>'+wins+' из '+all.length+' ('+Math.round(100*wins/all.length)+'%)</td><td>'+seconds(median(all.map(a=>a.elapsed)))+'</td></tr>';
+ });
+ el.innerHTML=body+'</tbody></table><button class="link" id="reset">Сбросить результаты</button></details><div class="actions"><button class="primary" id="again">Следующий участник</button><button class="link" id="back">К табло</button></div>';
+ document.getElementById('back').onclick=home;document.getElementById('again').onclick=begin;
+ document.querySelector('#reset').onclick=()=>{if(confirm('Удалить все результаты и начать заново?'))location.reload()};
+ window.scrollTo(0,0);
+}
+home();
+</script></body></html>
